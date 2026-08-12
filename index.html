@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GadgetStore Management System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        /* Navigasi Header / Sidebar */
+        .sidebar {
+            width: 100%;
+            background-color: #1e3c72;
+            color: white;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+
+        .sidebar h2 {
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 5px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .menu-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .menu-btn {
+            flex: 1 1 40%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        .menu-btn:hover, .menu-btn.active {
+            background-color: #2a5298;
+            border-color: #2a5298;
+        }
+
+        /* Area Konten Utama */
+        .main-content {
+            flex: 1;
+            padding: 15px;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header Judul Utama */
+        header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        header h1 {
+            font-size: 1.3rem;
+        }
+
+        /* Section Kartu Pembatas */
+        .page-card {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            width: 100%;
+        }
+
+        .page-card.active {
+            display: block;
+        }
+
+        .page-card h2 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #eef2f5;
+            padding-bottom: 8px;
+            font-size: 1.2rem;
+        }
+
+        /* Form Styling */
+        .custom-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .form-group input, 
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .form-group textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .btn-submit {
+            background-color: #27ae60;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* Grid Katalog Produk */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .product-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px;
+            background: #fafafa;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .product-title {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .product-price {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .product-desc {
+            font-size: 0.8rem;
+            color: #666;
+            line-height: 1.3;
+        }
+
+        .product-video {
+            width: 100%;
+            height: 180px;
+            border-radius: 6px;
+            border: none;
+            background-color: #000;
+        }
+
+        .btn-buy {
+            display: block;
+            text-align: center;
+            background-color: #2980b9;
+            color: white;
+            padding: 10px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: auto;
+            font-size: 0.9rem;
+        }
+
+        /* Checkout Box */
+        .checkout-box {
+            background: #eef7fe;
+            border-left: 4px solid #2980b9;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            background-color: #f39c12;
+            color: white;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-top: 6px;
+        }
+
+        /* Styling Lacak Pesanan / Stepper Status */
+        .tracking-result {
+            display: none;
+            margin-top: 20px;
+            border-top: 1px dashed #ccc;
+            padding-top: 15px;
+        }
+
+        .tracking-result.active {
+            display: block;
+        }
+
+        .timeline {
+            position: relative;
+            margin: 20px 0 10px 20px;
+            border-left: 2px solid #2980b9;
+            padding-left: 15px;
+        }
+
+        .timeline-item {
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -21px;
+            top: 2px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #2980b9;
+        }
+
+        .timeline-date {
+            font-size: 0.75rem;
+            color: #777;
+        }
+
+        .timeline-desc {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Responsive Layout untuk Layar Laptop / PC (> 768px) */
+        @media (min-width: 768px) {
+            body {
+                flex-direction: row;
+            }
+
+            .sidebar {
+                width: 250px;
+                min-height: 100vh;
+                position: sticky;
+                top: 0;
+            }
+
+            .menu-container {
+                flex-direction: column;
+            }
+
+            .menu-btn {
+                flex: none;
+                text-align: left;
+                padding: 12px 15px;
+                font-size: 0.95rem;
+            }
+
+            .main-content {
+                padding: 30px;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .page-card {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigasi Utama -->
+    <div class="sidebar">
+        <h2>GadgetStore Pro</h2>
+        <div class="menu-container">
+            <button class="menu-btn active" onclick="switchPage('login', this)">🔑 Login</button>
+            <button class="menu-btn" onclick="switchPage('admin', this)">⚙️ Admin</button>
+            <button class="menu-btn" onclick="switchPage('katalog', this)">🛍️ Katalog & Video</button>
+            <button class="menu-btn" onclick="switchPage('checkout', this)">💳 Checkout</button>
+            <button class="menu-btn" onclick="switchPage('lacak', this)">🚚 Lacak Pesanan</button>
+        </div>
+    </div>
+
+    <!-- Area Konten Utama -->
+    <div class="main-content">
+
+        <!-- Header -->
+        <header>
+            <h1>GadgetStore Management System</h1>
+        </header>
+
+        <!-- 1. HALAMAN LOGIN -->
+        <section id="page-login" class="page-card active">
+            <h2>Halaman Autentikasi User</h2>
+            <form class="custom-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="username">Username / Email:</label>
+                    <input type="text" id="username" placeholder="Masukkan username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" placeholder="Masukkan password" required>
+                </div>
+                <button type="submit" class="btn-submit">Masuk ke Sistem</button>
+            </form>
+        </section>
+
+        <!-- 2. HALAMAN ADMIN -->
+        <section id="page-admin" class="page-card">
+            <h2>Panel Administrator (Input Produk)</h2>
+            <form class="custom-form" onsubmit="saveProduct(event)">
+                <div class="form-group">
+                    <label for="namaProduk">Nama Produk:</label>
+                    <input type="text" id="namaProduk" placeholder="Contoh: Smart TV 4K" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="deskripsiHarga">Deskripsi & Harga Produk:</label>
+                    <textarea id="deskripsiHarga" placeholder="Layar 55 Inch, HDR10+ - Rp 7.500.000" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="urlGambar">URL Gambar Produk (image source):</label>
+                    <input type="url" id="urlGambar" placeholder="https://..." required>
+                </div>
+
+                <button type="submit" class="btn-submit">Simpan Produk ke Database</button>
+            </form>
+        </section>
+
+        <!-- 3. HALAMAN KATALOG (5 PRODUK + VIDEO YOUTUBE DENGAN LINK SESUAI) -->
+        <section id="page-katalog" class="page-card">
+            <h2>Panel Pembeli (Katalog & Video Review)</h2>
+            <div class="product-grid">
+
+                <!-- Produk 1: Smartphone -->
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500" alt="Smartphone">
+                    <div class="product-title">Smartphone Premium</div>
+                    <div class="product-price">Rp 12.000.000</div>
+                    <div class="product-desc">Layar AMOLED 120Hz, RAM 12GB, Storage 256GB.</div>
+                    
+                    <label style="font-size: 0.75rem; font-weight: bold;">Video Review:</label>
+                    <iframe class="product-video" src="https://www.youtube.com/embed/VOKbnril6RY" title="Review Smartphone" allowfullscreen></iframe>
+
+                    <a class="btn-buy" onclick="checkout('Smartphone Premium', 'Rp 12.000.000')">Beli Sekarang</a>
+                </div>
+
+                <!-- Produk 2: Laptop -->
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=500" alt="Laptop">
+                    <div class="product-title">Laptop Ultra</div>
+                    <div class="product-price">Rp 18.500.000</div>
+                    <div class="product-desc">Prosesor Generasi Terbaru, RAM 16GB, SSD 1TB.</div>
+                    
+                    <label style="font-size: 0.75rem; font-weight: bold;">Video Review:</label>
+                    <iframe class="product-video" src="https://www.youtube.com/embed/DPnNNqOtYlM" title="Review Laptop" allowfullscreen></iframe>
+
+                    <a class="btn-buy" onclick="checkout('Laptop Ultra', 'Rp 18.500.000')">Beli Sekarang</a>
+                </div>
+
+                <!-- Produk 3: Smart TV -->
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1593784991095-a205069470b6?w=500" alt="Smart TV">
+                    <div class="product-title">Smart TV 4K Ultra HD</div>
+                    <div class="product-price">Rp 7.500.000</div>
+                    <div class="product-desc">Layar 55 Inch, HDR10+, Android TV, Dolby Atmos.</div>
+                    
+                    <label style="font-size: 0.75rem; font-weight: bold;">Video Review:</label>
+                    <iframe class="product-video" src="https://www.youtube.com/embed/HcIoBxc-u-s" title="Review Smart TV" allowfullscreen></iframe>
+
+                    <a class="btn-buy" onclick="checkout('Smart TV 4K Ultra HD', 'Rp 7.500.000')">Beli Sekarang</a>
+                </div>
+
+                <!-- Produk 4: Earphone Bluetooth -->
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=500" alt="Earbuds">
+                    <div class="product-title">Earphone Bluetooth ANC</div>
+                    <div class="product-price">Rp 1.800.000</div>
+                    <div class="product-desc">Active Noise Cancelling, Baterai 30 Jam, Water Resistant.</div>
+                    
+                    <label style="font-size: 0.75rem; font-weight: bold;">Video Review:</label>
+                    <iframe class="product-video" src="https://www.youtube.com/embed/uXfabMqzlmQ" title="Review Earphone Bluetooth" allowfullscreen></iframe>
+
+                    <a class="btn-buy" onclick="checkout('Earphone Bluetooth ANC', 'Rp 1.800.000')">Beli Sekarang</a>
+                </div>
+
+                <!-- Produk 5: Smartwatch -->
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500" alt="Smartwatch">
+                    <div class="product-title">Smartwatch Sport Pro</div>
+                    <div class="product-price">Rp 2.450.000</div>
+                    <div class="product-desc">Layar AMOLED, Sensor Heart Rate, Built-in GPS.</div>
+                    
+                    <label style="font-size: 0.75rem; font-weight: bold;">Video Review:</label>
+                    <iframe class="product-video" src="https://www.youtube.com/embed/f-o0upDIk3Q" title="Review Smartwatch" allowfullscreen></iframe>
+
+                    <a class="btn-buy" onclick="checkout('Smartwatch Sport Pro', 'Rp 2.450.000')">Beli Sekarang</a>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. HALAMAN CHECKOUT -->
+        <section id="page-checkout" class="page-card">
+            <h2>Status Pesanan & Checkout</h2>
+            
+            <div class="checkout-box">
+                <p id="check-item"><strong>Nama Produk:</strong> Belum ada transaksi aktif</p>
+                <p id="check-price" style="margin-top: 5px;"><strong>Total Harga:</strong> -</p>
+                <p id="check-resi" style="margin-top: 5px; display: none;"><strong>Nomor Resi:</strong> <span id="resi-val" style="color:#2980b9; font-weight:bold;">-</span></p>
+                <div style="margin-top: 10px;">
+                    <strong>Status Pesanan:</strong><br>
+                    <span id="check-badge" class="status-badge">Belum Dibayar</span>
+                </div>
+            </div>
+
+            <div style="font-size: 0.9rem; line-height: 1.6;">
+                <strong>Alur Status Pesanan:</strong>
+                <ol style="margin-left: 20px; margin-top: 5px;">
+                    <li>Pesanan Belum Dibayar</li>
+                    <li>Pesanan Diproses</li>
+                    <li>Pesanan Dikirim</li>
+                    <li>Selesai</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- 5. HALAMAN LACAK PESANAN -->
+        <section id="page-lacak" class="page-card">
+            <h2>Pelacakan Pengiriman Barang</h2>
+            <form class="custom-form" onsubmit="trackOrder(event)">
+                <div class="form-group">
+                    <label for="resiInput">Nomor Resi / ID Pesanan:</label>
+                    <input type="text" id="resiInput" placeholder="Masukkan nomor resi (Contoh: GS-89732)" required>
+                </div>
+                <button type="submit" class="btn-submit" style="background-color: #2980b9;">Cek Status Pengiriman</button>
+            </form>
+
+            <div id="tracking-result" class="tracking-result">
+                <h3>Hasil Pelacakan Resi: <span id="resi-display" style="color: #2980b9;">-</span></h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-desc">Paket Dalam Kurir Pengiriman</div>
+                        <div class="timeline-date">Hari ini - 08:30 WIB</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-desc">Paket Tiba di Sorting Hub Jakarta</div>
+                        <div class="timeline-date">Kemarin - 21:15 WIB</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-desc">Pesanan Telah Diproses oleh Penjual</div>
+                        <div class="timeline-date">Kemarin - 14:00 WIB</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        function switchPage(pageId, btnElement) {
+            document.querySelectorAll('.page-card').forEach(card => card.classList.remove('active'));
+            document.querySelectorAll('.menu-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById('page-' + pageId).classList.add('active');
+            btnElement.classList.add('active');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            alert('Login berhasil!');
+            switchPage('katalog', document.querySelectorAll('.menu-btn')[2]);
+        }
+
+        function saveProduct(e) {
+            e.preventDefault();
+            alert('Produk berhasil disimpan ke Database!');
+            e.target.reset();
+        }
+
+        function checkout(nama, harga) {
+            const generatedResi = 'GS-' + Math.floor(10000 + Math.random() * 90000);
+
+            document.getElementById('check-item').innerHTML = `<strong>Nama Produk:</strong> ${nama}`;
+            document.getElementById('check-price').innerHTML = `<strong>Total Harga:</strong> ${harga}`;
+            document.getElementById('check-resi').style.display = 'block';
+            document.getElementById('resi-val').innerText = generatedResi;
+            
+            const badge = document.getElementById('check-badge');
+            badge.innerText = 'Pesanan Diproses';
+            badge.style.backgroundColor = '#27ae60';
+
+            switchPage('checkout', document.querySelectorAll('.menu-btn')[3]);
+        }
+
+        function trackOrder(e) {
+            e.preventDefault();
+            const resi = document.getElementById('resiInput').value;
+            document.getElementById('resi-display').innerText = resi;
+            document.getElementById('tracking-result').classList.add('active');
+        }
+    </script>
+
+</body>
+</html>
